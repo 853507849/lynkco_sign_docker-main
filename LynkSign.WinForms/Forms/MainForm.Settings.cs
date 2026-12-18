@@ -73,6 +73,7 @@ internal sealed partial class MainForm
         left.Controls.Add(BuildAccountCard());
         left.Controls.Add(BuildNetworkCard());
         left.Controls.Add(BuildNativeChannelCard());
+        left.Controls.Add(BuildAboutCard());
 
         var right = NewColumn();
         right.Controls.Add(BuildScheduleCard());
@@ -235,6 +236,79 @@ internal sealed partial class MainForm
             "用假 token 探测一次签到端点，靠网关回应判断密钥对不对（不会真的签到）");
 
         return NewSectionCard("签到通道（原生）", grid, "仅签到写入需要");
+    }
+
+    /// <summary>
+    /// 「项目与下载」卡：把源码仓库与最新版安装包的地址直接摆在设置页上。
+    ///
+    /// <para>
+    /// 地址取 <see cref="ProjectLinks"/> 里的常量（唯一口径），点链接走
+    /// <see cref="BrowserLauncher"/> 交给系统默认浏览器 —— 与「签到时打开分享链接」同一条路，
+    /// 打不开只记日志并提示手动复制，不抛异常。
+    /// </para>
+    /// </summary>
+    private Control BuildAboutCard()
+    {
+        var grid = NewCardGrid();
+        var row = 0;
+
+        // 两行都是整段网址可点的链接：不额外挂按钮 —— 两列布局下每行只有 ~360px 宽，
+        // 「按钮 + 网址」横排会把网址挤出卡片（实测超宽 254px 被硬切）。
+        // 网址在 "/" 处折行，窄屏下再由 LinkLabel 自己继续折，不会被裁掉。
+        var repoLink = NewUrlLink(ProjectLinks.Repository, "GitHub 项目主页");
+        AddFieldRow(grid, "项目地址", repoLink, ref row, "源码与更新都在 GitHub，欢迎提 Issue / PR");
+
+        var releaseLink = NewUrlLink(ProjectLinks.LatestRelease, "最新版安装包下载页");
+        AddFieldRow(grid, "下载最新版", releaseLink, ref row, "点开 GitHub 最新版页下载 Setup 安装包");
+
+        return NewSectionCard("项目与下载", grid, "GitHub");
+    }
+
+    /// <summary>可点击的外部链接：显示完整网址，整段文字都是链接。</summary>
+    private LinkLabel NewUrlLink(string url, string description)
+    {
+        var link = new LinkLabel
+        {
+            Text = BreakUrl(url),
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            Font = Theme.Base,
+            LinkColor = Theme.Accent,
+            ActiveLinkColor = Theme.AccentDown,
+            VisitedLinkColor = Theme.Accent,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            BackColor = Color.Transparent,
+            TabStop = true,
+            Margin = Padding.Empty,
+        };
+
+        link.LinkClicked += (_, _) => OpenExternalLink(url, description);
+        return link;
+    }
+
+    /// <summary>
+    /// 在路径分隔处给超长网址断行（仓库名 / releases 前）。
+    /// 不这么做的话，Label 按字符硬折会折成 <c>lynkco_sig</c> / <c>n_docker-main</c> 这种半截词。
+    /// </summary>
+    private static string BreakUrl(string url) => url
+        .Replace("853507849/", "853507849/\n", StringComparison.Ordinal)
+        .Replace("/releases/", "/\nreleases/", StringComparison.Ordinal);
+
+    /// <summary>用系统默认浏览器打开外部链接；失败只记一行警告并弹提示让用户手动复制。</summary>
+    private void OpenExternalLink(string url, string description)
+    {
+        if (BrowserLauncher.TryOpen(url, out var error))
+        {
+            EnqueueLog($"[INFO] 已在浏览器打开{description}: {url}");
+            return;
+        }
+
+        EnqueueLog($"[WARN] 打开{description}失败: {error} ({url})");
+        MessageBox.Show(
+            $"打不开浏览器：{error}\n\n可以手动把下面的地址复制到浏览器打开：\n{url}",
+            Program.AppTitle,
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
     }
 
     // ---------- 右列 ----------

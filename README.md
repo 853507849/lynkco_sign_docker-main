@@ -10,6 +10,15 @@
 > **本仓库只有桌面版一个可执行项目。** 原先的 Web 配置中心版（`src/LynkSign`，Kestrel + `wwwroot/config.html`）  
 > 已连同 `Dockerfile` / `docker-compose.yml` / 根目录 `config.html` / `dist` 一起删除。
 
+## 🔗 项目地址与下载
+
+- **项目主页（源码 / Issue / PR）**：<https://github.com/853507849/lynkco_sign_docker-main>
+- **下载最新版安装包（.exe）**：<https://github.com/853507849/lynkco_sign_docker-main/releases/latest>
+  （GitHub Releases 最新版本页，附件为 `LynkSignGUI-Setup-<版本>.exe`）
+
+> 这两个地址也放在程序的 **设置 → 项目与下载** 卡片里：点一下链接就会用系统默认浏览器打开，
+> 地址取自 `Shared/Infrastructure/ProjectLinks.cs`（唯一口径，发新版不用改代码）。
+
 ## ✨ 功能特性
 
 - 🖥️ **桌面界面**：左侧导航四页（运行状态 / 签到进行中 / 签到记录 / 设置），改完点保存即生效，无需编辑 JSON
@@ -94,6 +103,7 @@ lynk_sign_docker-main/
 │   │   │   └── ConfigStore.cs           #   原子读写 config.json
 │   │   ├── Infrastructure/
 │   │   │   ├── AppPaths.cs              #   数据目录 / 日志目录 / 缓存路径解析
+│   │   │   ├── ProjectLinks.cs          #   项目地址 / 最新版下载地址（设置页与 README 共用）
 │   │   │   ├── HttpClientSetup.cs       #   显式构造 handler（不吃系统代理）
 │   │   │   ├── BrowserLauncher.cs       #   用默认浏览器打开分享链接
 │   │   │   ├── ShareUrlOpenMode.cs      #   open_share_url 三态的解析与判定
@@ -155,7 +165,8 @@ lynk_sign_docker-main/
 
 ### 方式一：装别人给你的安装包（推荐）
 
-拿到 `LynkSignGUI-Setup-1.0.0.exe` 后双击：
+从上面的 [下载最新版安装包](https://github.com/853507849/lynkco_sign_docker-main/releases/latest) 拿到
+`LynkSignGUI-Setup-<版本>.exe` 后双击：
 
 - 装到 `%LOCALAPPDATA%\Programs\LynkSignGUI`（每用户，**不弹 UAC、不需要管理员**）
 - 数据写在 `%APPDATA%\LynkSign`，**卸载重装都不会丢**

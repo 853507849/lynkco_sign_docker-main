@@ -36,6 +36,10 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+; 控制面板「程序和功能」里的支持/更新链接（指向 GitHub 仓库与最新版下载页）
+AppPublisherURL=https://github.com/853507849/lynkco_sign_docker-main
+AppSupportURL=https://github.com/853507849/lynkco_sign_docker-main/issues
+AppUpdatesURL=https://github.com/853507849/lynkco_sign_docker-main/releases/latest
 VersionInfoVersion={#MyAppVersion}
 
 DefaultDirName={autopf}\LynkSignGUI
